@@ -8,6 +8,7 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>李雅丽，圣诞快乐</title>
     <link rel="preconnect" href="https://miaoda.feishu.cn" />
     <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600&display=swap" />
@@ -22,11 +23,127 @@
       html, body { margin: 0; padding: 0; background: #02030a; overflow: hidden; overscroll-behavior: none; }
       body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       #root { width: 100%; height: 100%; }
+
+      /* —— 口令锁 —— */
+      #gate {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(ellipse at 50% 42%, #0b1424 0%, #02030a 62%, #010207 100%);
+        opacity: 1; transition: opacity 0.9s ease;
+        -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+      }
+      #gateCard { width: min(86vw, 340px); text-align: center; }
+      #gateCard.shake { animation: shake 0.42s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(3px); }
+      }
+      .g-en {
+        font-family: 'Great Vibes', 'Kunstler Script', cursive;
+        font-size: clamp(34px, 9vw, 54px); line-height: 1.1;
+        color: #f6e6c3;
+        text-shadow: 0 0 18px rgba(255, 210, 120, 0.45), 0 0 46px rgba(255, 180, 70, 0.2);
+      }
+      .g-cn {
+        margin-top: 14px; font-family: 'Noto Serif SC', 'Songti SC', serif;
+        font-size: clamp(13px, 3.6vw, 16px); letter-spacing: 0.34em; text-indent: 0.34em;
+        color: #cdb894;
+      }
+      .g-line {
+        width: 46px; height: 1px; margin: 26px auto 22px;
+        background: linear-gradient(90deg, transparent, rgba(232, 201, 138, 0.85), transparent);
+      }
+      .g-tip {
+        font-family: 'Noto Serif SC', 'Songti SC', serif;
+        font-size: 12px; letter-spacing: 0.22em; text-indent: 0.22em;
+        color: rgba(205, 184, 148, 0.62);
+      }
+      #gateInput {
+        margin-top: 16px; width: 100%; box-sizing: border-box;
+        padding: 12px 4px; text-align: center;
+        background: transparent; border: none; border-bottom: 1px solid rgba(232, 201, 138, 0.32);
+        color: #f3e7d3; font-family: 'Noto Serif SC', 'Songti SC', serif;
+        font-size: 15px; letter-spacing: 0.3em; text-indent: 0.3em;
+        outline: none; -webkit-appearance: none; appearance: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+      #gateInput::placeholder { color: rgba(205, 184, 148, 0.35); letter-spacing: 0.18em; }
+      #gateInput:focus { border-bottom-color: rgba(245, 216, 155, 0.95); box-shadow: 0 12px 24px -18px rgba(255, 205, 120, 0.9); }
+      #gateBtn {
+        margin-top: 26px; padding: 10px 34px;
+        background: transparent; border: 1px solid rgba(232, 201, 138, 0.45); border-radius: 999px;
+        color: #ecd9b4; font-family: 'Noto Serif SC', 'Songti SC', serif;
+        font-size: 13px; letter-spacing: 0.28em; text-indent: 0.28em;
+        cursor: pointer; transition: all 0.35s ease;
+      }
+      #gateBtn:active { background: rgba(232, 201, 138, 0.12); border-color: rgba(245, 216, 155, 0.9); }
+      #gateErr {
+        margin-top: 18px; height: 16px;
+        font-family: 'Noto Serif SC', 'Songti SC', serif; font-size: 12px;
+        letter-spacing: 0.1em; color: #d98f8f; opacity: 0; transition: opacity 0.3s ease;
+      }
     </style>
-    <script type="module" crossorigin src="./app.js"></script>
     <link rel="stylesheet" crossorigin href="./app.css">
   </head>
   <body>
+    <div id="gate">
+      <div id="gateCard">
+        <div class="g-en">Merry Christmas</div>
+        <div class="g-cn">只写给你的一页</div>
+        <div class="g-line"></div>
+        <div class="g-tip">请输入只说给你的那串口令</div>
+        <input id="gateInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="口令" />
+        <div><button id="gateBtn" type="button">进 入</button></div>
+        <div id="gateErr">口令不对，再想想我们的日子</div>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      (function () {
+        var KEY = 'lyl_pass_until';
+        var gate = document.getElementById('gate');
+
+        // 解锁后才启动场景，保证每次进门都能看到完整的散开 → 聚拢
+        function startApp() {
+          if (document.getElementById('app-script')) return;
+          var s = document.createElement('script');
+          s.id = 'app-script';
+          s.type = 'module';
+          s.crossOrigin = 'anonymous';
+          s.src = './app.js';
+          document.body.appendChild(s);
+        }
+
+        var ok = false;
+        try { ok = Number(localStorage.getItem(KEY) || 0) > Date.now(); } catch (e) {}
+        if (ok) { gate.parentNode.removeChild(gate); startApp(); return; }
+
+        var card = document.getElementById('gateCard');
+        var input = document.getElementById('gateInput');
+        var btn = document.getElementById('gateBtn');
+        var err = document.getElementById('gateErr');
+        var PASS = ['liyali1225', 'lyl1225'];
+
+        function submit() {
+          var v = (input.value || '').toLowerCase().replace(/[\s'’.-]/g, '');
+          if (PASS.indexOf(v) >= 0) {
+            try { localStorage.setItem(KEY, String(Date.now() + 1000 * 60 * 60 * 24 * 90)); } catch (e) {}
+            startApp();
+            gate.style.opacity = '0';
+            setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 950);
+          } else {
+            err.style.opacity = '1';
+            card.classList.add('shake');
+            input.value = '';
+            setTimeout(function () { card.classList.remove('shake'); }, 460);
+          }
+        }
+        btn.addEventListener('click', submit);
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+      })();
+    </script>
   </body>
 </html>
