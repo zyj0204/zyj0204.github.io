@@ -103,7 +103,7 @@
     <div id="root"></div>
     <script>
       (function () {
-        var KEY = 'lyl_pass_until_v2';
+        var KEY = 'lyl_pass_until_v3';
         var gate = document.getElementById('gate');
 
         // 解锁后才启动场景，保证每次进门都能看到完整的散开 → 聚拢
@@ -117,9 +117,8 @@
           document.body.appendChild(s);
         }
 
-        var ok = false;
-        try { ok = Number(localStorage.getItem(KEY) || 0) > Date.now(); } catch (e) {}
-        if (ok) { gate.parentNode.removeChild(gate); startApp(); return; }
+        // 不留任何免输凭证，每次打开/刷新都要重新输入口令
+        try { localStorage.removeItem('lyl_pass_until'); localStorage.removeItem('lyl_pass_until_v2'); localStorage.removeItem(KEY); } catch (e) {}
 
         var card = document.getElementById('gateCard');
         var input = document.getElementById('gateInput');
@@ -130,7 +129,6 @@
         function submit() {
           var v = (input.value || '').toLowerCase().replace(/[\s'’.-]/g, '');
           if (PASS.indexOf(v) >= 0) {
-            try { localStorage.setItem(KEY, String(Date.now() + 1000 * 60 * 60 * 24 * 90)); } catch (e) {}
             startApp();
             gate.style.opacity = '0';
             setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 950);
